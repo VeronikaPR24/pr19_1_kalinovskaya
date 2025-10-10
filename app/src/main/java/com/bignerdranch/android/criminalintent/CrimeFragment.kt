@@ -28,7 +28,7 @@ class CrimeFragment : Fragment() {
         titleField = view.findViewById(R.id.crime_title)
         dateButton = view.findViewById(R.id.crime_date)
         solvedCheckBox = view.findViewById(R.id.crime_solved)
-
+        solvedCheckBox.isEnabled = false
         dateButton.apply {
             text = crime.date.toString()
             isEnabled = false
@@ -56,6 +56,7 @@ class CrimeFragment : Fragment() {
                 count: Int
             ) {
                 crime.title = sequence.toString()
+                Update()
             }
 
             override fun afterTextChanged(sequence: Editable?) {
@@ -68,7 +69,19 @@ class CrimeFragment : Fragment() {
         solvedCheckBox.apply {
             setOnCheckedChangeListener { _, isChecked ->
                 crime.isSolved = isChecked
+                Update()
             }
+        }
+    }
+
+    private fun Update() {
+        val hasText = titleField.text.toString().trim().isNotEmpty()
+        val isChecked = solvedCheckBox.isChecked
+        solvedCheckBox.isEnabled = hasText
+        dateButton.isEnabled = hasText && isChecked
+        if (!hasText) {
+            solvedCheckBox.isChecked = false
+            crime.isSolved = false
         }
     }
 }
